@@ -14,7 +14,8 @@ conda_deps(deps, bioconductor)
 
 - deps:
 
-  List. Output of \[parse_dep_field()\].
+  List. Output of
+  [`parse_dep_field()`](https://bixverse.github.io/devforge/reference/parse_dep_field.md).
 
 - bioconductor:
 

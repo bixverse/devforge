@@ -11,7 +11,11 @@ rextendr bindings without an R wrapper.
 
 Useful links:
 
-- <https://github.com/GregorLueg/devforge>
+- <https://bixverse.github.io/devforge/>
+
+- <https://github.com/bixverse/devforge>
+
+- Report bugs at <https://github.com/bixverse/devforge/issues>
 
 ## Author
 

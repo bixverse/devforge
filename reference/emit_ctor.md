@@ -5,7 +5,7 @@ A generated `params_*()` constructor
 ## Usage
 
 ``` r
-emit_ctor(spec)
+emit_ctor(spec, specs = list())
 ```
 
 ## Arguments
@@ -13,6 +13,11 @@ emit_ctor(spec)
 - spec:
 
   A `devforge_spec`.
+
+- specs:
+
+  Named list of `devforge_spec` objects that merged fields may refer to.
+  Defaults to an empty list.
 
 ## Value
 

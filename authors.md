@@ -7,16 +7,16 @@
 ## Citation
 
 Source:
-[`DESCRIPTION`](https://github.com/GregorLueg/devforge/blob/main/DESCRIPTION)
+[`DESCRIPTION`](https://github.com/bixverse/devforge/blob/main/DESCRIPTION)
 
 Lueg G (2026). *devforge: Development tooling for the bixverse family of
-R packages*. R package version 0.0.8,
-<https://github.com/GregorLueg/devforge>.
+R packages*. R package version 0.1.0,
+<https://bixverse.github.io/devforge/>.
 
     @Manual{,
       title = {devforge: Development tooling for the bixverse family of R packages},
       author = {Gregor Lueg},
       year = {2026},
-      note = {R package version 0.0.8},
-      url = {https://github.com/GregorLueg/devforge},
+      note = {R package version 0.1.0},
+      url = {https://bixverse.github.io/devforge/},
     }

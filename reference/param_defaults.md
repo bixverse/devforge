@@ -1,7 +1,7 @@
 # Defaults block specification
 
 A zero-argument `params_*_defaults()` helper. Same fields as a
-[`param_spec()`](https://gregorlueg.github.io/devforge/reference/param_spec.md),
+[`param_spec()`](https://bixverse.github.io/devforge/reference/param_spec.md),
 but the generated function takes no arguments, runs no assertions and
 simply returns the defaults. These exist to be embedded in other
 constructors.
@@ -37,7 +37,7 @@ param_defaults(
 - fields:
 
   Named list of
-  [`p_int()`](https://gregorlueg.github.io/devforge/reference/p_int.md)
+  [`p_int()`](https://bixverse.github.io/devforge/reference/p_int.md)
   and friends.
 
 - description:

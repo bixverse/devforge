@@ -58,7 +58,7 @@ spec <- param_spec(
 ```
 
 That is the real `genewalkR::params_kernel()` spec, see
-[here](https://gregorlueg.github.io/genewalkR/reference/params_kernel.html).
+[here](https://bixverse.github.io/genewalkR/reference/params_kernel.html).
 Note what is *not* in it: the qassert strings, the type annotations in
 the roxygen, the documented defaults, the `must.include` name list, the
 rule tables, and the assert sibling. All of those are derived, which is
@@ -182,13 +182,13 @@ cat(devforge:::emit_checker(spec), sep = "\n")
 
 ## Field types
 
-[`p_int()`](https://gregorlueg.github.io/devforge/reference/p_int.md),
-[`p_dbl()`](https://gregorlueg.github.io/devforge/reference/p_dbl.md),
-[`p_lgl()`](https://gregorlueg.github.io/devforge/reference/p_lgl.md),
-[`p_chr()`](https://gregorlueg.github.io/devforge/reference/p_chr.md),
-[`p_choice()`](https://gregorlueg.github.io/devforge/reference/p_choice.md)
+[`p_int()`](https://bixverse.github.io/devforge/reference/p_int.md),
+[`p_dbl()`](https://bixverse.github.io/devforge/reference/p_dbl.md),
+[`p_lgl()`](https://bixverse.github.io/devforge/reference/p_lgl.md),
+[`p_chr()`](https://bixverse.github.io/devforge/reference/p_chr.md),
+[`p_choice()`](https://bixverse.github.io/devforge/reference/p_choice.md)
 and
-[`p_free()`](https://gregorlueg.github.io/devforge/reference/p_free.md).
+[`p_free()`](https://bixverse.github.io/devforge/reference/p_free.md).
 Range and nullability fold into one qassert pattern, which settles the
 two competing spellings on one:
 
@@ -217,8 +217,8 @@ p_choice("kmknn", c("hnsw", "kmknn", "annoy"))$choices
 #> [1] "kmknn" "hnsw"  "annoy"
 ```
 
-[`p_free()`](https://gregorlueg.github.io/devforge/reference/p_free.md)
-is the hatch for anything a pattern cannot express. It contributes a
+[`p_free()`](https://bixverse.github.io/devforge/reference/p_free.md) is
+the hatch for anything a pattern cannot express. It contributes a
 formal, a default and its roxygen, and nothing else. Pair it with an
 `extra_check`.
 
@@ -240,7 +240,7 @@ p_int(range = "[1,)")$required
 
 Half the constructors in a single cell package take the same kNN block.
 A
-[`param_defaults()`](https://gregorlueg.github.io/devforge/reference/param_defaults.md)
+[`param_defaults()`](https://bixverse.github.io/devforge/reference/param_defaults.md)
 spec holds it once:
 
 ``` r
@@ -262,7 +262,7 @@ knn <- param_defaults(
 ```
 
 A
-[`p_merge()`](https://gregorlueg.github.io/devforge/reference/p_merge.md)
+[`p_merge()`](https://bixverse.github.io/devforge/reference/p_merge.md)
 field on another spec takes the caller’s overrides as a list. The
 constructor layers them over `params_knn_defaults()`, then over any
 constructor-specific `overrides`, and splices the result flat into the
@@ -315,6 +315,7 @@ cat(devforge:::emit_ctor(spec_umap), sep = "\n")
 #>   knn <- utils::modifyList(params_knn_defaults(),
 #>     utils::modifyList(list(k = 30L), knn,
 #>       keep.null = TRUE), keep.null = TRUE)
+#>   assertKnnDefaultsElements(knn)
 #> 
 #>   # Return
 #>   c(
@@ -330,7 +331,9 @@ cat(devforge:::emit_ctor(spec_umap), sep = "\n")
 The checker follows the merge. `checkUmapParams()` requires `k` and
 `metric` alongside the two plain fields and validates them with the
 rules of the `knn_defaults` spec, so nobody writes a second rule table
-for the same block:
+for the same block. The constructor asserts the merged list against
+those same rules, so `params_umap(n_epochs = 200L, knn = list(k = "a"))`
+errors right there:
 
 ``` r
 
@@ -394,9 +397,11 @@ cat(devforge:::emit_checker(spec_umap, list(knn_defaults = knn)), sep = "\n")
 
 `from` and `overrides` can also be language objects. They are evaluated
 inside the constructor and may reference the other formals, for a base
-that depends on `neighbours_within_batch` say. A language `from`
-contributes nothing to the checker, since there is no spec to take rules
-from.
+that depends on `neighbours_within_batch` say. A
+[`switch()`](https://rdrr.io/r/base/switch.html) or `if` over
+`params_*()` calls of your own specs still gets its constructor
+assertion, for whichever spec was picked. The checker takes nothing from
+a language `from`.
 
 ## Running it
 

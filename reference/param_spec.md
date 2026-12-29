@@ -41,7 +41,7 @@ param_spec(
 - fields:
 
   Named list of
-  [`p_int()`](https://gregorlueg.github.io/devforge/reference/p_int.md)
+  [`p_int()`](https://bixverse.github.io/devforge/reference/p_int.md)
   and friends. Order is the order of the formals and of the returned
   list.
 

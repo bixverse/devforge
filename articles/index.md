@@ -3,4 +3,4 @@
 ### Articles
 
 - [Generating parameter
-  wrappers](https://gregorlueg.github.io/devforge/articles/params.md):
+  wrappers](https://bixverse.github.io/devforge/articles/params.md):

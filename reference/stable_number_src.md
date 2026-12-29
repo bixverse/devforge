@@ -27,7 +27,7 @@ stable_number_src(x, src)
 - src:
 
   String. The literal
-  [`deparse_value()`](https://gregorlueg.github.io/devforge/reference/deparse_value.md)
+  [`deparse_value()`](https://bixverse.github.io/devforge/reference/deparse_value.md)
   produced for it.
 
 ## Value

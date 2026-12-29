@@ -14,10 +14,12 @@
 <link href="deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="devforge">
+<script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><link href="extra.css" rel="stylesheet">
+<meta property="og:title" content="devforge">
 <meta name="description" content="Development tooling for the bixverse family of R packages">
 <meta property="og:description" content="Development tooling for the bixverse family of R packages">
-<meta property="og:image" content="https://gregorlueg.github.io/devforge/logo.png">
+<meta property="og:image" content="https://bixverse.github.io/devforge/logo.png">
+<link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/bixverse/.github@2/profile/assets/bixverse-icon-light.png">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -27,7 +29,7 @@
 
     <a class="navbar-brand me-2" href="index.html">devforge</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.8</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -57,7 +59,7 @@
     <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
   </ul>
 </li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/GregorLueg/devforge" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/bixverse/devforge" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
       </ul>
 </div>
 
@@ -70,7 +72,7 @@
 <img src="logo.png" class="logo" alt=""><h1 id="devforge-">devforge <a class="anchor" aria-label="anchor" href="#devforge-"></a>
 </h1>
 </div>
-<p><a href="https://github.com/GregorLueg/devforge/blob/main/DESCRIPTION" class="external-link"><img src="https://img.shields.io/github/r-package/v/GregorLueg/devforge?label=R_package&amp;color=orange" alt="r_package"></a> <a href="https://gregorlueg.r-universe.dev/devforge" class="external-link"><img src="https://gregorlueg.r-universe.dev/devforge/badges/version" alt="devforge status badge"></a> <a href="https://github.com/GregorLueg/devforge/actions/workflows/R-cmd-check.yml" class="external-link"><img src="https://github.com/GregorLueg/devforge/actions/workflows/R-cmd-check.yml/badge.svg" alt="CI"></a> <a href="https://opensource.org/licenses/MIT" class="external-link"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"></a> <a href="https://gregorlueg.github.io/devforge/"><img src="https://img.shields.io/badge/pkgdown-website-1b5e9f?logo=github" alt="pkgdown"></a></p>
+<p><a href="https://github.com/bixverse/devforge/blob/main/DESCRIPTION" class="external-link"><img src="https://img.shields.io/github/r-package/v/bixverse/devforge?label=R_package&amp;color=orange" alt="r_package"></a> <a href="https://bixverse.r-universe.dev/devforge" class="external-link"><img src="https://bixverse.r-universe.dev/devforge/badges/version" alt="devforge status badge"></a> <a href="https://github.com/bixverse/devforge/actions/workflows/R-cmd-check.yml" class="external-link"><img src="https://github.com/bixverse/devforge/actions/workflows/R-cmd-check.yml/badge.svg" alt="CI"></a> <a href="https://opensource.org/licenses/MIT" class="external-link"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"></a> <a href="https://bixverse.github.io/devforge/"><img src="https://img.shields.io/badge/pkgdown-website-1b5e9f?logo=github" alt="pkgdown"></a></p>
 <p>Development tooling for the bixverse family of R packages + others. Dev-time only: it is never an <code>Imports:</code> of anything it generates.</p>
 <div class="section level2">
 <h2 id="what-it-does">What it does<a class="anchor" aria-label="anchor" href="#what-it-does"></a>
@@ -86,7 +88,7 @@
 <span>    p <span class="op">=</span> <span class="fu"><a href="reference/p_int.html">p_int</a></span><span class="op">(</span><span class="fl">5L</span>, range <span class="op">=</span> <span class="st">"[1,)"</span>, doc <span class="op">=</span> <span class="st">"Number of steps for the kernel."</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p>Shared defaults blocks are merged rather than repeated. A <code><a href="reference/p_merge.html">p_merge()</a></code> field takes the caller’s overrides, layers them over <code>params_knn_defaults()</code> and splices the result flat into the returned list. The checker picks up the spliced elements and their rules from the base spec:</p>
+<p>Shared defaults blocks are merged rather than repeated. A <code><a href="reference/p_merge.html">p_merge()</a></code> field takes the caller’s overrides, layers them over <code>params_knn_defaults()</code> and splices the result flat into the returned list. The constructor asserts the merged list against the rules of the base spec, and the checker picks up the spliced elements with the same rules:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">spec_umap</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/param_spec.html">param_spec</a></span><span class="op">(</span></span>
 <span>  name <span class="op">=</span> <span class="st">"umap"</span>,</span>
@@ -97,12 +99,16 @@
 <span>    knn <span class="op">=</span> <span class="fu"><a href="reference/p_merge.html">p_merge</a></span><span class="op">(</span><span class="st">"knn_defaults"</span>, doc <span class="op">=</span> <span class="st">"Overrides for the kNN search."</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
+<p><code>params_umap(n_epochs = 200L, knn = list(k = "a"))</code> errors in the constructor, not three calls later. <code>drop</code> removes elements from the base before the merge, <code>strict = TRUE</code> rejects names the base does not have.</p>
 <p>Leave the default out of a field and the formal is required. <code>integerish</code> accepts the <code>1000</code> a user types without the <code>L</code>.</p>
 <p>Specs live in <code>inst/params/*.R</code>. Then:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">devforge</span><span class="fu">::</span><span class="fu"><a href="reference/forge_params.html">forge_params</a></span><span class="op">(</span><span class="st">"."</span><span class="op">)</span>      <span class="co"># writes R/*-generated.R and runs air</span></span>
-<span><span class="fu">devforge</span><span class="fu">::</span><span class="fu"><a href="reference/params_up_to_date.html">params_up_to_date</a></span><span class="op">(</span><span class="st">"."</span><span class="op">)</span> <span class="co"># the CI drift guard</span></span></code></pre></div>
+<span><span class="fu">devforge</span><span class="fu">::</span><span class="fu"><a href="reference/params_up_to_date.html">params_up_to_date</a></span><span class="op">(</span><span class="st">"."</span><span class="op">)</span> <span class="co"># the CI drift guard</span></span>
+<span><span class="fu">devforge</span><span class="fu">::</span><span class="fu"><a href="reference/use_drift_ci.html">use_drift_ci</a></span><span class="op">(</span><span class="st">"."</span><span class="op">)</span>      <span class="co"># adds that guard as a GitHub workflow</span></span></code></pre></div>
 <p>See <code><a href="articles/params.html">vignette("params")</a></code> for the escape hatches and the migration recipe.</p>
+<p><strong>Second feature:</strong></p>
+<p><code><a href="reference/conda_recipe.html">devforge::conda_recipe()</a></code> writes a rattler-build recipe from the DESCRIPTION, for publishing the package to a conda channel.</p>
 </div>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
@@ -111,14 +117,19 @@
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span></span>
 <span>  <span class="st">"devforge"</span>,</span>
-<span>  repos <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"https://gregorlueg.r-universe.dev"</span>, <span class="st">"https://cloud.r-project.org"</span><span class="op">)</span></span>
+<span>  repos <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"https://bixverse.r-universe.dev"</span>, <span class="st">"https://cloud.r-project.org"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
+<hr>
+<p align="center">
+<a href="https://github.com/bixverse" class="external-link"> <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bixverse/.github/main/profile/assets/bixverse-dark.png"><img alt="Part of bixverse" src="https://raw.githubusercontent.com/bixverse/.github/main/profile/assets/bixverse-light.png" width="240"></picture></a>
+</p>
 </div>
 </div>
   </main><aside class="col-md-3"><div class="links">
 <h2 data-toc-skip>Links</h2>
 <ul class="list-unstyled">
-<li><a href="https://github.com/GregorLueg/devforge/" class="external-link">Browse source code</a></li>
+<li><a href="https://github.com/bixverse/devforge/" class="external-link">Browse source code</a></li>
+<li><a href="https://github.com/bixverse/devforge/issues" class="external-link">Report a bug</a></li>
 </ul>
 </div>
 

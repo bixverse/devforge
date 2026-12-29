@@ -21,7 +21,7 @@ deparse_within(stmt, budget)
 - budget:
 
   Integer. Characters available per line, measured after
-  [`halve_indent()`](https://gregorlueg.github.io/devforge/reference/halve_indent.md).
+  [`halve_indent()`](https://bixverse.github.io/devforge/reference/halve_indent.md).
 
 ## Value
 

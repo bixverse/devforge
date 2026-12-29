@@ -1,10 +1,31 @@
 # Changelog
 
+## devforge 0.1.0
+
+### Bug fixes
+
+- Constructors with a
+  [`p_merge()`](https://bixverse.github.io/devforge/reference/p_merge.md)
+  field on another spec now check the merged list against that spec’s
+  rules. A nested override of the wrong type or out of range errors in
+  the constructor. This includes a language `from` that picks between
+  specs with [`switch()`](https://rdrr.io/r/base/switch.html) or `if`.
+  Run
+  [`forge_params()`](https://bixverse.github.io/devforge/reference/forge_params.md)
+  to pick this up.
+
+### Other
+
+- The repository, website and R-universe moved to the bixverse
+  organisation.
+  [`use_drift_ci()`](https://bixverse.github.io/devforge/reference/use_drift_ci.md)
+  installs devforge from there.
+
 ## devforge 0.0.8
 
 ### Feature
 
-- [`conda_recipe()`](https://gregorlueg.github.io/devforge/reference/conda_recipe.md)
+- [`conda_recipe()`](https://bixverse.github.io/devforge/reference/conda_recipe.md)
   writes a rattler-build recipe from the DESCRIPTION, for publishing to
   a conda channel such as prefix.dev. Imports and Depends map to
   conda-forge `r-` names, Bioconductor packages listed in
@@ -18,7 +39,7 @@
 
 ### Feature
 
-- [`p_merge()`](https://gregorlueg.github.io/devforge/reference/p_merge.md)
+- [`p_merge()`](https://bixverse.github.io/devforge/reference/p_merge.md)
   gains `drop` and `strict`. `drop` removes elements from the base
   before the merge, for a constructor that sets them itself or has no
   use for them; they drop out of the checker too, and dropping a name
@@ -30,7 +51,7 @@
 
 ### Features
 
-- [`use_drift_ci()`](https://gregorlueg.github.io/devforge/reference/use_drift_ci.md)
+- [`use_drift_ci()`](https://bixverse.github.io/devforge/reference/use_drift_ci.md)
   drops the params drift workflow into `.github/workflows/`, so a
   package using devforge specs fails CI when the generated files go
   stale.
@@ -53,7 +74,7 @@
 
 ### Features
 
-- [`p_merge()`](https://gregorlueg.github.io/devforge/reference/p_merge.md),
+- [`p_merge()`](https://bixverse.github.io/devforge/reference/p_merge.md),
   a field that takes a list of overrides for a shared defaults block.
   The constructor merges the caller’s list into the base with
   `modifyList(keep.null = TRUE)` and splices the result flat into the
@@ -63,20 +84,19 @@
   second checker. A language `from` or `overrides` is evaluated inside
   the constructor and may reference the other formals.
 - Required formals. Leave the default out of
-  [`p_int()`](https://gregorlueg.github.io/devforge/reference/p_int.md),
-  [`p_dbl()`](https://gregorlueg.github.io/devforge/reference/p_dbl.md),
-  [`p_lgl()`](https://gregorlueg.github.io/devforge/reference/p_lgl.md),
-  [`p_chr()`](https://gregorlueg.github.io/devforge/reference/p_chr.md)
-  or
-  [`p_free()`](https://gregorlueg.github.io/devforge/reference/p_free.md)
+  [`p_int()`](https://bixverse.github.io/devforge/reference/p_int.md),
+  [`p_dbl()`](https://bixverse.github.io/devforge/reference/p_dbl.md),
+  [`p_lgl()`](https://bixverse.github.io/devforge/reference/p_lgl.md),
+  [`p_chr()`](https://bixverse.github.io/devforge/reference/p_chr.md) or
+  [`p_free()`](https://bixverse.github.io/devforge/reference/p_free.md)
   and the formal is emitted without one. The roxygen says `Required.`
   instead of `Defaults to`.
 - `p_int(integerish = TRUE)` asserts with `"X"` rather than `"I"`, for
   the arguments that arrive as `1000` from a user who did not type the
   `L`.
-- [`param_defaults()`](https://gregorlueg.github.io/devforge/reference/param_defaults.md)
+- [`param_defaults()`](https://bixverse.github.io/devforge/reference/param_defaults.md)
   takes `details` and `references` like
-  [`param_spec()`](https://gregorlueg.github.io/devforge/reference/param_spec.md).
+  [`param_spec()`](https://bixverse.github.io/devforge/reference/param_spec.md).
 
 ### Bug fixes
 
@@ -113,7 +133,7 @@
   Statements that come out too wide are now re-deparsed at a tighter
   cutoff, and the trailing space that leaves on each broken line is
   stripped.
-- [`forge_params()`](https://gregorlueg.github.io/devforge/reference/forge_params.md)
+- [`forge_params()`](https://bixverse.github.io/devforge/reference/forge_params.md)
   now warns, with file and line, about any generated line that still
   exceeds the width. An unbreakable string literal cannot be reflowed by
   anyone, so the spec is where it has to be shortened.

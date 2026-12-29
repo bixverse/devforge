@@ -1,9 +1,9 @@
 # Build a field object
 
 Internal constructor behind
-[`p_int()`](https://gregorlueg.github.io/devforge/reference/p_int.md)
-and friends. A field is the smallest unit of a spec: everything needed
-to emit one formal, one assertion, one rule table entry and one roxygen
+[`p_int()`](https://bixverse.github.io/devforge/reference/p_int.md) and
+friends. A field is the smallest unit of a spec: everything needed to
+emit one formal, one assertion, one rule table entry and one roxygen
 line.
 
 ## Usage
@@ -70,7 +70,7 @@ new_field(
 
   String, language object or `NULL`. For `"merge"` fields, the base the
   caller's list is merged into, see
-  [`p_merge()`](https://gregorlueg.github.io/devforge/reference/p_merge.md).
+  [`p_merge()`](https://bixverse.github.io/devforge/reference/p_merge.md).
 
 - overrides:
 

@@ -14,7 +14,7 @@ write_generated(rendered, paths)
 - rendered:
 
   Named list of character vectors, as from
-  [`render_specs()`](https://gregorlueg.github.io/devforge/reference/render_specs.md).
+  [`render_specs()`](https://bixverse.github.io/devforge/reference/render_specs.md).
 
 - paths:
 

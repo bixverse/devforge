@@ -3,7 +3,7 @@
 Copies a GitHub Actions workflow into
 `.github/workflows/params-drift.yml` that installs devforge and fails
 the build when
-[`params_up_to_date()`](https://gregorlueg.github.io/devforge/reference/params_up_to_date.md)
+[`params_up_to_date()`](https://bixverse.github.io/devforge/reference/params_up_to_date.md)
 reports stale generated files. Also adds `^\.github$` to `.Rbuildignore`
 if it is not there yet.
 
