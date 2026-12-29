@@ -10,7 +10,8 @@ merged_specs(specs)
 \item{specs}{Named list of \code{devforge_spec} objects.}
 }
 \value{
-The subset of \code{specs} named by a \code{\link[=p_merge]{p_merge()}} field, in spec order.
+The subset of \code{specs} that a \code{\link[=p_merge]{p_merge()}} field merges into, in spec
+order.
 }
 \description{
 The specs that merged fields refer to

@@ -4,7 +4,8 @@
 
 - Constructors with a `p_merge()` field on another spec now check the merged
   list against that spec's rules. A nested override of the wrong type or out of
-  range errors in the constructor. Run `forge_params()` to pick this up.
+  range errors in the constructor. This includes a language `from` that picks
+  between specs with `switch()` or `if`. Run `forge_params()` to pick this up.
 
 ## Other
 

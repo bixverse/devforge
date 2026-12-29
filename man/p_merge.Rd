@@ -17,7 +17,10 @@ p_merge(
 \item{from}{String or language object. The name of a spec in the same
 package (\code{"knn_defaults"} merges into \code{params_knn_defaults()}), or an
 expression evaluated inside the constructor, for a base that depends on the
-other arguments. A language \code{from} contributes nothing to the checker.}
+other arguments. When that expression is a \code{switch()} or \code{if} over
+\verb{params_<name>()} calls of specs in the same package, the constructor asserts
+against the rules of the spec picked. A language \code{from} contributes nothing
+to the checker.}
 
 \item{default}{List or language object. The formal default. Defaults to
 \code{list()}.}

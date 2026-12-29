@@ -313,7 +313,10 @@ p_free <- function(default, doc = NULL) {
 #' @param from String or language object. The name of a spec in the same
 #' package (`"knn_defaults"` merges into `params_knn_defaults()`), or an
 #' expression evaluated inside the constructor, for a base that depends on the
-#' other arguments. A language `from` contributes nothing to the checker.
+#' other arguments. When that expression is a `switch()` or `if` over
+#' `params_<name>()` calls of specs in the same package, the constructor asserts
+#' against the rules of the spec picked. A language `from` contributes nothing
+#' to the checker.
 #' @param default List or language object. The formal default. Defaults to
 #' `list()`.
 #' @param overrides List, language object or `NULL`. Constructor-specific

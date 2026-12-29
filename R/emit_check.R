@@ -225,11 +225,56 @@ merge_checker_name <- function(from, prefix) {
   paste0(prefix, to_pascal_case(from), "Elements")
 }
 
+#' The assertion that goes with a language merge base
+#'
+#' @description Rewrites the base expression so that it returns an assertion
+#' instead of a list: `params_<name>()` of a known spec becomes that spec's
+#' merge assertion, through the branches of `switch()`, `if`, `(` and a single
+#' statement `{`. Any other branch becomes `identity`, i.e. goes unchecked.
+#'
+#' @param from Language object. The `from` of a [p_merge()] field.
+#' @param specs Named list of `devforge_spec` objects.
+#'
+#' @returns A language object, or `NULL` when no branch is a known spec.
+#'
+#' @keywords internal
+merge_assert_expr <- function(from, specs) {
+  checkmate::assertList(specs, types = "devforge_spec")
+  fn <- ""
+  if (is.call(from) && is.name(from[[1L]])) {
+    fn <- as.character(from[[1L]])
+  }
+  spec_name <- sub("^params_", "", fn)
+  if (startsWith(fn, "params_") && spec_name %in% names(specs)) {
+    return(as.name(merge_checker_name(spec_name, "assert")))
+  }
+  branches <- switch(
+    fn,
+    "switch" = ,
+    "if" = seq_along(from)[-(1:2)],
+    "(" = 2L,
+    "{" = if (length(from) == 2L) 2L,
+    NULL
+  )
+  known <- FALSE
+  for (i in branches) {
+    # an empty switch arm falls through to the next one
+    if (identical(from[[i]], quote(expr = ))) {
+      next
+    }
+    branch <- merge_assert_expr(from[[i]], specs)
+    known <- known || !is.null(branch)
+    from[[i]] <- if (is.null(branch)) quote(identity) else branch
+  }
+  if (known) from
+}
+
 #' The specs that merged fields refer to
 #'
 #' @param specs Named list of `devforge_spec` objects.
 #'
-#' @returns The subset of `specs` named by a [p_merge()] field, in spec order.
+#' @returns The subset of `specs` that a [p_merge()] field merges into, in spec
+#' order.
 #'
 #' @keywords internal
 merged_specs <- function(specs) {
@@ -245,7 +290,15 @@ merged_specs <- function(specs) {
       paste0("`", missing_from, "`", collapse = ", ")
     ))
   }
-  specs[names(specs) %in% from]
+  picked <- purrr::map(specs, \(s) {
+    purrr::map(s$fields, \(f) {
+      if (is.language(f$from)) all.names(merge_assert_expr(f$from, specs))
+    })
+  })
+  is_picked <- purrr::map_lgl(names(specs), \(nm) {
+    merge_checker_name(nm, "assert") %in% unlist(picked, use.names = FALSE)
+  })
+  specs[names(specs) %in% from | is_picked]
 }
 
 #' The roxygen body of a generated assertion, without its title

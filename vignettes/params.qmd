@@ -192,8 +192,9 @@ cat(devforge:::emit_checker(spec_umap, list(knn_defaults = knn)), sep = "\n")
 
 `from` and `overrides` can also be language objects. They are evaluated inside
 the constructor and may reference the other formals, for a base that depends on
-`neighbours_within_batch` say. A language `from` contributes nothing to the
-checker, since there is no spec to take rules from.
+`neighbours_within_batch` say. A `switch()` or `if` over `params_*()` calls of
+your own specs still gets its constructor assertion, for whichever spec was
+picked. The checker takes nothing from a language `from`.
 
 # Running it
 

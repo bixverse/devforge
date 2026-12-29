@@ -4,12 +4,15 @@
 \alias{emit_merge}
 \title{The statement that merges a field into its base}
 \usage{
-emit_merge(field, name)
+emit_merge(field, name, specs = list())
 }
 \arguments{
 \item{field}{A \code{devforge_field} of type \code{"merge"}.}
 
 \item{name}{String. The field name.}
+
+\item{specs}{Named list of \code{devforge_spec} objects a language base may refer
+to. Defaults to an empty list.}
 }
 \value{
 Character vector of R source lines.
@@ -20,6 +23,8 @@ the overrides layered between the base and the caller's list when there are
 any. With \code{drop} or \code{strict} the base is bound to \verb{<name>_base} first, so
 elements can be removed from it and the caller's names checked against it.
 When the base is another spec, the merged elements are asserted against that
-spec's rules.
+spec's rules. For a language base that picks between specs the assertion is
+picked the same way and bound to \verb{<name>_assert}. That happens before the
+merge, as the base may be picked on the caller's list itself.
 }
 \keyword{internal}
