@@ -1,4 +1,4 @@
-url: https://gregorlueg.github.io/devforge/
+url: https://bixverse.github.io/devforge/
 
 template:
   bootstrap: 5
@@ -26,7 +26,7 @@ navbar:
           href: articles/params.html
     github:
       icon: fab fa-github
-      href: https://github.com/GregorLueg/devforge
+      href: https://github.com/bixverse/devforge
       aria-label: GitHub
 
 articles:

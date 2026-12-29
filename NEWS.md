@@ -1,3 +1,16 @@
+# devforge 0.1.0
+
+## Bug fixes
+
+- Constructors with a `p_merge()` field on another spec now check the merged
+  list against that spec's rules. A nested override of the wrong type or out of
+  range errors in the constructor. Run `forge_params()` to pick this up.
+
+## Other
+
+- The repository, website and R-universe moved to the bixverse organisation.
+  `use_drift_ci()` installs devforge from there.
+
 # devforge 0.0.8
 
 ## Feature

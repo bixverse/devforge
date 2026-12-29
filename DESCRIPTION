@@ -1,6 +1,6 @@
 Package: devforge
 Title: Development tooling for the bixverse family of R packages
-Version: 0.0.8
+Version: 0.1.0
 Authors@R: 
     person(
         given = "Gregor", 
@@ -29,5 +29,6 @@ Suggests:
 VignetteBuilder: quarto
 Depends: 
     R (>= 4.2)
-Config/roxygen2/version: 8.1.0
-URL: https://github.com/GregorLueg/devforge
+Config/roxygen2/version: 8.1.1
+URL: https://bixverse.github.io/devforge/, https://github.com/bixverse/devforge
+BugReports: https://github.com/bixverse/devforge/issues
