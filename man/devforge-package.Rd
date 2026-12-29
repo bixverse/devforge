@@ -13,7 +13,9 @@ Dev-time tooling, not a runtime dependency. Generates the parameter wrapper cons
 \seealso{
 Useful links:
 \itemize{
-  \item \url{https://github.com/GregorLueg/devforge}
+  \item \url{https://bixverse.github.io/devforge/}
+  \item \url{https://github.com/bixverse/devforge}
+  \item Report bugs at \url{https://github.com/bixverse/devforge/issues}
 }
 
 }

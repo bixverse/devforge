@@ -1,4 +1,4 @@
-url: https://gregorlueg.github.io/devforge/
+url: https://bixverse.github.io/devforge/
 
 template:
   bootstrap: 5
@@ -6,9 +6,13 @@ template:
   theme: atom-one-light
   theme-dark: atom-one-dark
   bslib:
-    primary: "#3C4B6D"
+    primary: "#356F97"
     border-radius: 0.5rem
     btn-border-radius: 0.25rem
+  includes:
+    in_header: >
+      <link rel="icon" type="image/png"
+      href="https://cdn.jsdelivr.net/gh/bixverse/.github@2/profile/assets/bixverse-icon-light.png">
 
 home:
   title: "devforge"
@@ -26,7 +30,7 @@ navbar:
           href: articles/params.html
     github:
       icon: fab fa-github
-      href: https://github.com/GregorLueg/devforge
+      href: https://github.com/bixverse/devforge
       aria-label: GitHub
 
 articles:

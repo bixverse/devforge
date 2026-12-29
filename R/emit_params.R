@@ -151,14 +151,20 @@ merge_item_prose <- function(field, name) {
 #' the overrides layered between the base and the caller's list when there are
 #' any. With `drop` or `strict` the base is bound to `<name>_base` first, so
 #' elements can be removed from it and the caller's names checked against it.
+#' When the base is another spec, the merged elements are asserted against that
+#' spec's rules. For a language base that picks between specs the assertion is
+#' picked the same way and bound to `<name>_assert`. That happens before the
+#' merge, as the base may be picked on the caller's list itself.
 #'
 #' @param field A `devforge_field` of type `"merge"`.
 #' @param name String. The field name.
+#' @param specs Named list of `devforge_spec` objects a language base may refer
+#' to. Defaults to an empty list.
 #'
 #' @returns Character vector of R source lines.
 #'
 #' @keywords internal
-emit_merge <- function(field, name) {
+emit_merge <- function(field, name, specs = list()) {
   checkmate::assertClass(field, "devforge_field")
   checkmate::qassert(name, "S1")
   base <- if (is.character(field$from)) {
@@ -202,13 +208,26 @@ emit_merge <- function(field, name) {
     }
     base <- as.name(base_name)
   }
+  if (is.character(field$from)) {
+    assert_name <- merge_checker_name(field$from, "assert")
+  } else {
+    assert_name <- NULL
+    picked <- merge_assert_expr(field$from, specs)
+    if (!is.null(picked)) {
+      assert_name <- paste0(name, "_assert")
+      pre <- c(pre, deparse_block(call("<-", as.name(assert_name), picked)))
+    }
+  }
   c(
     pre,
     deparse_block(call(
       "<-",
       as.name(name),
       as.call(list(quote(utils::modifyList), base, user, keep.null = TRUE))
-    ))
+    )),
+    if (!is.null(assert_name)) {
+      sprintf("%s(%s)", assert_name, name)
+    }
   )
 }
 
@@ -392,12 +411,12 @@ emit_ctor_checks <- function(spec) {
 
 #' A generated `params_*()` constructor
 #'
-#' @param spec A `devforge_spec`.
+#' @inheritParams checker_fields
 #'
 #' @returns Character vector of R source lines, roxygen included.
 #'
 #' @keywords internal
-emit_ctor <- function(spec) {
+emit_ctor <- function(spec, specs = list()) {
   checkmate::assertClass(spec, "devforge_spec")
   fn_name <- paste0("params_", spec$name)
   names_vec <- names(spec$fields)
@@ -432,7 +451,10 @@ emit_ctor <- function(spec) {
     c(
       "",
       "# Merge",
-      unlist(purrr::imap(merges, emit_merge), use.names = FALSE)
+      unlist(
+        purrr::imap(merges, \(f, nm) emit_merge(f, nm, specs)),
+        use.names = FALSE
+      )
     )
   } else {
     character(0)

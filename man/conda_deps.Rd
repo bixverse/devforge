@@ -7,7 +7,7 @@
 conda_deps(deps, bioconductor)
 }
 \arguments{
-\item{deps}{List. Output of [parse_dep_field()].}
+\item{deps}{List. Output of \code{\link[=parse_dep_field]{parse_dep_field()}}.}
 
 \item{bioconductor}{Character vector. Names of the Bioconductor packages.}
 }

@@ -4,10 +4,13 @@
 \alias{emit_ctor}
 \title{A generated \verb{params_*()} constructor}
 \usage{
-emit_ctor(spec)
+emit_ctor(spec, specs = list())
 }
 \arguments{
 \item{spec}{A \code{devforge_spec}.}
+
+\item{specs}{Named list of \code{devforge_spec} objects that merged fields may
+refer to. Defaults to an empty list.}
 }
 \value{
 Character vector of R source lines, roxygen included.

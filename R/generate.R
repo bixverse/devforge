@@ -70,10 +70,14 @@ dedupe_checkers <- function(specs) {
 #' @keywords internal
 render_specs <- function(specs) {
   checkmate::assertList(specs, types = "devforge_spec", min.len = 1L)
-  params <- purrr::map(specs, \(s) c(emit_ctor(s), ""))
+  params <- purrr::map(specs, \(s) c(emit_ctor(s, specs), ""))
   checkers <- purrr::map(
     dedupe_checkers(specs),
     \(s) c(emit_checker(s, specs), "")
+  )
+  merge_checkers <- purrr::map(
+    merged_specs(specs),
+    \(s) c(emit_merge_checker(s, specs), "")
   )
   list(
     prelude = emit_prelude(),
@@ -85,7 +89,7 @@ render_specs <- function(specs) {
     checkers = c(
       section_header("parameter checkers"),
       "",
-      unlist(checkers, use.names = FALSE)
+      unlist(c(checkers, merge_checkers), use.names = FALSE)
     )
   )
 }

@@ -124,21 +124,16 @@ emit_guarded <- function(call_lines) {
   )
 }
 
-#' A generated `check*Params()` and its assertion sibling
+#' The guarded rule table calls of a checker body
 #'
 #' @inheritParams checker_fields
 #'
-#' @returns Character vector of R source lines, or an empty vector when the
-#' spec declares no checker.
+#' @returns Character vector of R source lines. Empty when no field of the
+#' spec carries a rule.
 #'
 #' @keywords internal
-emit_checker <- function(spec, specs = list()) {
+emit_rule_guards <- function(spec, specs = list()) {
   checkmate::assertClass(spec, "devforge_spec")
-  if (is.null(spec$checker)) {
-    return(character(0))
-  }
-  check_name <- paste0("check", spec$checker, "Params")
-  assert_name <- paste0("assert", spec$checker, "Params")
   # The comma belongs on the end of the label line, not on one of its own.
   label_arg <- prefix_first("label = ", emit_string(spec$label))
   hint_arg <- character(0)
@@ -146,15 +141,7 @@ emit_checker <- function(spec, specs = list()) {
     label_arg[length(label_arg)] <- paste0(label_arg[length(label_arg)], ",")
     hint_arg <- prefix_first("hint = ", emit_string(spec$hint))
   }
-
-  shape_args <- list(
-    "x",
-    emit_char_vector(names(checker_fields(spec, specs)))
-  )
-  if (spec$strict_names) {
-    shape_args <- c(shape_args, list("strict = TRUE"))
-  }
-  body <- emit_guarded(emit_call("check_list_shape", shape_args))
+  body <- character(0)
 
   qtest_rules <- spec_qtest_rules(spec, specs)
   if (length(qtest_rules) > 0L) {
@@ -185,6 +172,205 @@ emit_checker <- function(spec, specs = list()) {
       ))
     )
   }
+
+  body
+}
+
+#' The checker for a list merged into a spec
+#'
+#' @description Emitted once per spec that a [p_merge()] field names. The
+#' constructors call its assertion on the merged list, so an override of the
+#' wrong type fails there. Only the elements present are checked, so it holds
+#' for a merge with `drop` too.
+#'
+#' @inheritParams checker_fields
+#'
+#' @returns Character vector of R source lines.
+#'
+#' @keywords internal
+emit_merge_checker <- function(spec, specs = list()) {
+  checkmate::assertClass(spec, "devforge_spec")
+  check_name <- merge_checker_name(spec$name, "check")
+  assert_name <- merge_checker_name(spec$name, "assert")
+  c(
+    sprintf("#' Check the elements merged into [params_%s()]", spec$name),
+    "#'",
+    "#' @param x Named list. The merged elements.",
+    "#'",
+    "#' @returns `TRUE` if the check was successful, otherwise a",
+    "#' checkmate-style error string.",
+    "#'",
+    "#' @keywords internal",
+    sprintf("%s <- function(x) {", check_name),
+    indent(c(emit_rule_guards(spec, specs), "return(TRUE)")),
+    "}",
+    "",
+    sprintf("#' Assert the elements merged into [params_%s()]", spec$name),
+    emit_assert_roxygen(check_name),
+    emit_assert_fn(assert_name, check_name)
+  )
+}
+
+#' Name of the generated checker for a merged list
+#'
+#' @param from String. The name of the spec that is merged into.
+#' @param prefix String. `"check"` or `"assert"`.
+#'
+#' @returns String. The function name.
+#'
+#' @keywords internal
+merge_checker_name <- function(from, prefix) {
+  checkmate::qassert(from, "S1")
+  checkmate::assertChoice(prefix, c("check", "assert"))
+  paste0(prefix, to_pascal_case(from), "Elements")
+}
+
+#' The assertion that goes with a language merge base
+#'
+#' @description Rewrites the base expression so that it returns an assertion
+#' instead of a list: `params_<name>()` of a known spec becomes that spec's
+#' merge assertion, through the branches of `switch()`, `if`, `(` and a single
+#' statement `{`. Any other branch becomes `identity`, i.e. goes unchecked.
+#'
+#' @param from Language object. The `from` of a [p_merge()] field.
+#' @param specs Named list of `devforge_spec` objects.
+#'
+#' @returns A language object, or `NULL` when no branch is a known spec.
+#'
+#' @keywords internal
+merge_assert_expr <- function(from, specs) {
+  checkmate::assertList(specs, types = "devforge_spec")
+  fn <- ""
+  if (is.call(from) && is.name(from[[1L]])) {
+    fn <- as.character(from[[1L]])
+  }
+  spec_name <- sub("^params_", "", fn)
+  if (startsWith(fn, "params_") && spec_name %in% names(specs)) {
+    return(as.name(merge_checker_name(spec_name, "assert")))
+  }
+  branches <- switch(
+    fn,
+    "switch" = ,
+    "if" = seq_along(from)[-(1:2)],
+    "(" = 2L,
+    "{" = if (length(from) == 2L) 2L,
+    NULL
+  )
+  known <- FALSE
+  for (i in branches) {
+    # an empty switch arm falls through to the next one
+    if (identical(from[[i]], quote(expr = ))) {
+      next
+    }
+    branch <- merge_assert_expr(from[[i]], specs)
+    known <- known || !is.null(branch)
+    from[[i]] <- if (is.null(branch)) quote(identity) else branch
+  }
+  if (known) from
+}
+
+#' The specs that merged fields refer to
+#'
+#' @param specs Named list of `devforge_spec` objects.
+#'
+#' @returns The subset of `specs` that a [p_merge()] field merges into, in spec
+#' order.
+#'
+#' @keywords internal
+merged_specs <- function(specs) {
+  checkmate::assertList(specs, types = "devforge_spec")
+  from <- purrr::map(specs, \(s) {
+    purrr::map(s$fields, \(f) if (is.character(f$from)) f$from)
+  })
+  from <- unlist(from, use.names = FALSE)
+  missing_from <- setdiff(from, names(specs))
+  if (length(missing_from) > 0L) {
+    stop(sprintf(
+      "Merged %s not among the specs.",
+      paste0("`", missing_from, "`", collapse = ", ")
+    ))
+  }
+  picked <- purrr::map(specs, \(s) {
+    purrr::map(s$fields, \(f) {
+      if (is.language(f$from)) all.names(merge_assert_expr(f$from, specs))
+    })
+  })
+  is_picked <- purrr::map_lgl(names(specs), \(nm) {
+    merge_checker_name(nm, "assert") %in% unlist(picked, use.names = FALSE)
+  })
+  specs[names(specs) %in% from | is_picked]
+}
+
+#' The roxygen body of a generated assertion, without its title
+#'
+#' @param check_name String. The checker the assertion wraps.
+#'
+#' @returns Character vector of roxygen lines.
+#'
+#' @keywords internal
+emit_assert_roxygen <- function(check_name) {
+  checkmate::qassert(check_name, "S1")
+  c(
+    "#'",
+    sprintf("#' @inheritParams %s", check_name),
+    "#' @param .var.name Name of the checked object to print in assertions.",
+    "#' @param add Collection to store assertion messages. See",
+    "#' [checkmate::makeAssertCollection()].",
+    "#'",
+    "#' @returns Invisibly returns the checked object if the assertion is",
+    "#' successful.",
+    "#'",
+    "#' @keywords internal"
+  )
+}
+
+#' The definition of a generated assertion
+#'
+#' @param assert_name String. The assertion's name.
+#' @param check_name String. The checker it wraps.
+#'
+#' @returns Character vector of R source lines.
+#'
+#' @keywords internal
+emit_assert_fn <- function(assert_name, check_name) {
+  checkmate::qassert(assert_name, "S1")
+  checkmate::qassert(check_name, "S1")
+  prefix_first(
+    paste0(assert_name, " <- "),
+    emit_call(
+      "checkmate::makeAssertionFunction",
+      list(check_name),
+      budget = 80L - nchar(assert_name) - 4L
+    )
+  )
+}
+
+#' A generated `check*Params()` and its assertion sibling
+#'
+#' @inheritParams checker_fields
+#'
+#' @returns Character vector of R source lines, or an empty vector when the
+#' spec declares no checker.
+#'
+#' @keywords internal
+emit_checker <- function(spec, specs = list()) {
+  checkmate::assertClass(spec, "devforge_spec")
+  if (is.null(spec$checker)) {
+    return(character(0))
+  }
+  check_name <- paste0("check", spec$checker, "Params")
+  assert_name <- paste0("assert", spec$checker, "Params")
+
+  shape_args <- list(
+    "x",
+    emit_char_vector(names(checker_fields(spec, specs)))
+  )
+  if (spec$strict_names) {
+    shape_args <- c(shape_args, list("strict = TRUE"))
+  }
+  body <- emit_guarded(emit_call("check_list_shape", shape_args))
+
+  body <- c(body, emit_rule_guards(spec, specs))
 
   if (!is.null(spec$extra_check)) {
     body <- c(body, deparse_block(spec$extra_check), "")
@@ -239,16 +425,7 @@ emit_checker <- function(spec, specs = list()) {
 
   assert_roxygen <- c(
     sprintf("#' Assert %s", spec$label),
-    "#'",
-    sprintf("#' @inheritParams %s", check_name),
-    "#' @param .var.name Name of the checked object to print in assertions.",
-    "#' @param add Collection to store assertion messages. See",
-    "#' [checkmate::makeAssertCollection()].",
-    "#'",
-    "#' @returns Invisibly returns the checked object if the assertion is",
-    "#' successful.",
-    "#'",
-    "#' @keywords internal"
+    emit_assert_roxygen(check_name)
   )
 
   out <- c(
@@ -258,14 +435,7 @@ emit_checker <- function(spec, specs = list()) {
     "}",
     "",
     assert_roxygen,
-    prefix_first(
-      paste0(assert_name, " <- "),
-      emit_call(
-        "checkmate::makeAssertionFunction",
-        list(check_name),
-        budget = 80L - nchar(assert_name) - 4L
-      )
-    )
+    emit_assert_fn(assert_name, check_name)
   )
   if (spec$test_fn) {
     out <- c(
