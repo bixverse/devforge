@@ -151,6 +151,8 @@ merge_item_prose <- function(field, name) {
 #' the overrides layered between the base and the caller's list when there are
 #' any. With `drop` or `strict` the base is bound to `<name>_base` first, so
 #' elements can be removed from it and the caller's names checked against it.
+#' When the base is another spec, the merged elements are asserted against that
+#' spec's rules.
 #'
 #' @param field A `devforge_field` of type `"merge"`.
 #' @param name String. The field name.
@@ -208,7 +210,10 @@ emit_merge <- function(field, name) {
       "<-",
       as.name(name),
       as.call(list(quote(utils::modifyList), base, user, keep.null = TRUE))
-    ))
+    )),
+    if (is.character(field$from)) {
+      sprintf("%s(%s)", merge_checker_name(field$from, "assert"), name)
+    }
   )
 }
 

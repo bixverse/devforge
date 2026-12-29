@@ -75,6 +75,10 @@ render_specs <- function(specs) {
     dedupe_checkers(specs),
     \(s) c(emit_checker(s, specs), "")
   )
+  merge_checkers <- purrr::map(
+    merged_specs(specs),
+    \(s) c(emit_merge_checker(s, specs), "")
+  )
   list(
     prelude = emit_prelude(),
     params = c(
@@ -85,7 +89,7 @@ render_specs <- function(specs) {
     checkers = c(
       section_header("parameter checkers"),
       "",
-      unlist(checkers, use.names = FALSE)
+      unlist(c(checkers, merge_checkers), use.names = FALSE)
     )
   )
 }

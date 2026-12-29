@@ -307,8 +307,8 @@ p_free <- function(default, doc = NULL) {
 #' `params_knn_defaults()`. The constructor merges the caller's list into the
 #' base with `modifyList(keep.null = TRUE)` and splices the result flat into
 #' the returned list at this field's position. When `from` names another spec,
-#' the checker requires the spliced elements and validates them with that
-#' spec's rules.
+#' the constructor asserts the merged elements against that spec's rules, and
+#' the checker requires the spliced elements and validates them the same way.
 #'
 #' @param from String or language object. The name of a spec in the same
 #' package (`"knn_defaults"` merges into `params_knn_defaults()`), or an

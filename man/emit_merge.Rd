@@ -19,5 +19,7 @@ Character vector of R source lines.
 the overrides layered between the base and the caller's list when there are
 any. With \code{drop} or \code{strict} the base is bound to \verb{<name>_base} first, so
 elements can be removed from it and the caller's names checked against it.
+When the base is another spec, the merged elements are asserted against that
+spec's rules.
 }
 \keyword{internal}
