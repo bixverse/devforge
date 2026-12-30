@@ -1,14 +1,24 @@
 # Times fast_pkgdown() against pkgdown on one package and compares the sites.
 #
-# Usage: Rscript bench/fast_pkgdown.R <package dir> <output dir>
+# Usage: Rscript bench/fast_pkgdown.R <package dir> <output dir> <plain>
 #
-# The package has to be installed. Runs both tools without examples, where the
-# pages have to be identical, and with them, where random numbers may differ.
+# The package has to be installed. Runs both tools with examples, where random
+# numbers may differ. If <plain> is true also without them, where the pages
+# have to be identical.
 
 args <- commandArgs(TRUE)
 pkg <- normalizePath(args[[1L]])
 dir.create(args[[2L]], recursive = TRUE, showWarnings = FALSE)
 out <- normalizePath(args[[2L]])
+plain <- as.logical(args[[3L]])
+
+# where the time goes before the first page is built
+profile <- file.path(out, "parse.prof")
+Rprof(profile, interval = 0.05)
+invisible(pkgdown::as_pkgdown(pkg))
+Rprof(NULL)
+cat("\nas_pkgdown\n")
+print(head(summaryRprof(profile)$by.total[, 1:2], 45L))
 
 calls <- c(
   pkgdown = "pkgdown::build_site_github_pages('%s', dest_dir = '%s', examples = %s, new_process = FALSE, install = FALSE)",
@@ -82,8 +92,8 @@ compare <- function(scenario_a, scenario_b) {
 }
 
 runs <- rbind(
-  run_once("pkgdown", "plain", FALSE),
-  run_once("fast_pkgdown", "plain", FALSE),
+  if (plain) run_once("pkgdown", "plain", FALSE),
+  if (plain) run_once("fast_pkgdown", "plain", FALSE),
   run_once("pkgdown", "examples", TRUE),
   run_once("fast_pkgdown", "examples", TRUE),
   run_once("fast_pkgdown", "again", TRUE)
@@ -95,6 +105,8 @@ for (stages in Sys.glob(file.path(out, "*.stages.csv"))) {
   cat("\n", basename(stages), "\n")
   print(read.csv(stages), row.names = FALSE)
 }
-compare("pkgdown_plain", "fast_pkgdown_plain")
+if (plain) {
+  compare("pkgdown_plain", "fast_pkgdown_plain")
+}
 compare("pkgdown_examples", "fast_pkgdown_examples")
 compare("fast_pkgdown_examples", "fast_pkgdown_again")
