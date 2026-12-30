@@ -61,14 +61,13 @@ expected <- c(good = "", testfail = "E", testerror = "E", testcrash = "E",
   thaterror = "E", scriptfail = "E", undocumented = "W", installfail = "E",
   viggood = "", vigfail = "E")
 code <- \(x) paste(c(if (length(x$errors)) "E", if (length(x$warnings)) "W"), collapse = "")
-# cached from here on, the probes of parallel forks get in each other's way
-invisible(pkgbuild::has_build_tools())
 res <- parallel::mclapply(names(expected), \(pkg) {
   x <- devforge::fast_check(file.path(out, pkg), cache_dir = tempfile(),
     timeout = if (pkg == "testslow") 20 else 300, jobs = 2L, .verbose = FALSE)
-  y <- if (pkg != "testslow") rcmdcheck::rcmdcheck(file.path(out, pkg),
-    args = "--no-manual", quiet = TRUE, error_on = "never",
-    build_args = c("--no-manual", if (pkg != "viggood") "--no-build-vignettes"))
+  y <- if (pkg != "testslow") callr::r(
+    \(path, build_args) rcmdcheck::rcmdcheck(path, args = "--no-manual",
+      quiet = TRUE, error_on = "never", build_args = build_args),
+    list(file.path(out, pkg), c("--no-manual", if (pkg != "viggood") "--no-build-vignettes")))
   list(ours = code(x), theirs = if (is.null(y)) NA_character_ else code(y),
     text = substr(c(x$errors, x$warnings, x$notes), 1, 900), notes = c(length(x$notes), length(y$notes)))
 }, mc.cores = 4L, mc.preschedule = FALSE)
