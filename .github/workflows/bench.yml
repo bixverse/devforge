@@ -27,7 +27,7 @@ jobs:
       CARGO_INCREMENTAL: 0
       CARGO_PROFILE_RELEASE_LTO: false
       CARGO_PROFILE_RELEASE_CODEGEN_UNITS: 16
-      REPEATS: 1
+      REPEATS: 3
     steps:
       - uses: actions/checkout@v7
         with:

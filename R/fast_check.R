@@ -9,7 +9,8 @@
 #' is compiled once, then R's own static checks, the tests, the examples and
 #' the vignettes run side by side against that one installation. Tests and
 #' examples are spread over several processes that each pick up the next file
-#' when they are done with the last one.
+#' when they are done with the last one, slowest first once `cache_dir` holds
+#' the timings of an earlier run.
 #'
 #' With `sccache` on the `PATH`, Rust crates are cached between runs. This
 #' includes packages with the rextendr Makevars, whose `--print` flag otherwise
@@ -40,8 +41,8 @@
 #' @param vignettes Boolean. Build the vignettes. Defaults to `TRUE`.
 #' @param jobs Integer. Number of processes and compile jobs. Defaults to the
 #' number of cores.
-#' @param cache_dir String. Where the sources are staged and, unless sccache is
-#' configured already, its cache lives. Persist this one between CI runs.
+#' @param cache_dir String. Holds the staged sources, the timings and, unless
+#' sccache is configured already, its cache. Persist this one between CI runs.
 #' @param check_dir String or `NULL`. Where the logs go. `NULL` uses a
 #' temporary directory.
 #' @param error_on String. Raise an R error for problems at or above this level.
@@ -472,6 +473,7 @@ worker_jobs <- function(run, kind, source) {
         run$pkg,
         run$lib,
         claims,
+        seconds_file(run, kind),
         source
       ),
       wd = wd,
@@ -698,10 +700,17 @@ collect_jobs <- function(run, done) {
       list(check_row("checking static checks", "ERROR", tail_log(static$log)))
     },
     purrr::map(setdiff(unique(kinds), "static"), \(kind) {
-      problems <- c(
-        claim_problems(file.path(run$check_dir, "claims", kind)),
-        purrr::list_c(purrr::map(unname(done[kinds == kind]), job_problems))
-      )
+      tasks <- read_claims(file.path(run$check_dir, "claims", kind))
+      if (length(tasks) > 0L) {
+        save_seconds(seconds_file(run, kind), tasks)
+      }
+      failed <- purrr::keep(tasks, \(task) length(task$problems) > 0L)
+      problems <- as.character(purrr::list_c(c(
+        purrr::map(failed, \(task) {
+          c(paste0(task$task, ":"), indent(task$problems))
+        }),
+        purrr::map(unname(done[kinds == kind]), job_problems)
+      )))
       check_row(
         paste("checking", kind),
         if (length(problems) > 0L) "ERROR" else "OK",
@@ -711,27 +720,62 @@ collect_jobs <- function(run, done) {
   ))
 }
 
-#' Problems the workers recorded
+#' Read what the workers recorded
 #'
 #' @param claims String. Directory with the claims, may not exist.
 #'
-#' @returns Character vector, empty if all is well.
+#' @returns List with one element per task: `task`, `problems` and `seconds`.
+#' The latter is `NA` for a task that never finished.
 #'
 #' @keywords internal
-claim_problems <- function(claims) {
+read_claims <- function(claims) {
   checkmate::qassert(claims, "S1")
-  dirs <- list.files(claims, full.names = TRUE)
-  as.character(purrr::list_c(purrr::map(dirs, \(dir) {
+  purrr::map(list.files(claims, full.names = TRUE), \(dir) {
     result <- file.path(dir, "result.rds")
-    problems <- if (file.exists(result)) {
-      readRDS(result)$problems
+    res <- if (file.exists(result)) {
+      readRDS(result)
     } else {
-      "The process ended before this was finished."
+      list(
+        problems = "The process ended before this was finished.",
+        seconds = NA_real_
+      )
     }
-    if (length(problems) > 0L) {
-      c(paste0(readLines(file.path(dir, "task")), ":"), indent(problems))
-    }
-  })))
+    c(task = readLines(file.path(dir, "task")), res)
+  })
+}
+
+#' Remember how long the tasks took for the next run
+#'
+#' @param path String. The file to write.
+#' @param tasks List. What [read_claims()] returned.
+#'
+#' @returns `path`, invisibly.
+#'
+#' @keywords internal
+save_seconds <- function(path, tasks) {
+  checkmate::qassert(path, "S1")
+  checkmate::assertList(tasks)
+  seconds <- stats::setNames(
+    purrr::map_dbl(tasks, "seconds"),
+    purrr::map_chr(tasks, "task")
+  )
+  saveRDS(seconds, path)
+  invisible(path)
+}
+
+#' File with how long the tasks of a kind took last time
+#'
+#' @param run List. The settings assembled by [fast_check()].
+#' @param kind String. One of `c("tinytest", "testthat", "examples")`.
+#'
+#' @returns String.
+#'
+#' @keywords internal
+seconds_file <- function(run, kind) {
+  checkmate::assertList(run)
+  checkmate::assertChoice(kind, c("tinytest", "testthat", "examples"))
+  dir <- make_dir(file.path(run$cache_dir, "seconds"))
+  file.path(dir, sprintf("%s_%s.rds", run$pkg, kind))
 }
 
 #' Describe a job that did not exit cleanly

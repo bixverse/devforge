@@ -2,15 +2,30 @@
 #
 # Usage: Rscript bench/fast_check.R <package dir> <output dir> <repeats>
 #
-# Every repeat runs rcmdcheck, fast_check with an empty cache and fast_check
-# with the cache of the run before, each in a fresh process. Writes runs.csv,
-# stages.csv and the problems each tool found.
+# Every repeat runs these, each in a fresh process:
+#   cold     nothing cached, for rcmdcheck and fast_check
+#   warm     same sources again
+#   changed  the package's own crate was edited, its dependencies were not
+#   threads  as warm, but every process may use all cores
+# Writes runs.csv, stages.csv and the problems each tool found.
 
 args <- commandArgs(TRUE)
 pkg <- normalizePath(args[[1L]])
 dir.create(args[[2L]], recursive = TRUE, showWarnings = FALSE)
 out <- normalizePath(args[[2L]])
 repeats <- as.integer(args[[3L]])
+
+# same package with one more function in the crate
+edited <- file.path(out, "edited", basename(pkg))
+dir.create(dirname(edited), showWarnings = FALSE)
+file.copy(pkg, dirname(edited), recursive = TRUE)
+edit_crate <- function(i) {
+  cat(
+    sprintf("\npub fn devforge_bench_%d() -> i32 {\n    %d\n}\n", i, i),
+    file = file.path(edited, "src", "rust", "src", "lib.rs"),
+    append = TRUE
+  )
+}
 
 run_env <- c(
   "current",
@@ -60,15 +75,23 @@ run_once <- function(tool, scenario, i) {
     sccache("--stop-server")
     unlink(file.path(out, c("sccache", "cache")), recursive = TRUE)
   }
+  if (scenario == "changed") {
+    edit_crate(i)
+  }
+  source <- if (scenario == "changed") edited else pkg
+  env <- run_env
+  if (scenario == "threads") {
+    env <- c(env, RAYON_NUM_THREADS = as.character(parallel::detectCores()))
+  }
   sccache("--zero-stats")
   memory_log <- file.path(out, paste0(id, ".mem"))
   sampler <- start_memory(memory_log)
-  call <- sprintf(calls[[tool]], pkg, check_dir, file.path(out, "cache"))
+  call <- sprintf(calls[[tool]], source, check_dir, file.path(out, "cache"))
   seconds <- system.time(
     res <- processx::run(
       file.path(R.home("bin"), "Rscript"),
       c("-e", call),
-      env = run_env,
+      env = env,
       stdout = log,
       stderr = "2>&1",
       error_on_status = FALSE
@@ -113,7 +136,9 @@ for (i in seq_len(repeats)) {
     runs,
     run_once("rcmdcheck", "cold", i),
     run_once("fast_check", "cold", i),
-    run_once("fast_check", "warm", i)
+    run_once("fast_check", "warm", i),
+    run_once("fast_check", "changed", i),
+    run_once("fast_check", "threads", i)
   )
   write.csv(runs, file.path(out, "runs.csv"), row.names = FALSE)
 }

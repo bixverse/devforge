@@ -3,7 +3,8 @@
 # creating one is atomic, so exactly one worker wins it. The result goes inside,
 # which means a claim without a result is a task that took its worker down.
 #
-# Usage: Rscript worker.R <kind> <package> <library> <claims dir> <source>
+# Usage: Rscript worker.R <kind> <package> <library> <claims dir> <seconds> <source>
+# <seconds> is the file with how long each task took last time, may not exist.
 # <source> is a private copy of the test directory, or for examples whether to
 # run \donttest{} code.
 
@@ -13,7 +14,8 @@ local({
   pkg <- args[[2L]]
   lib <- args[[3L]]
   claims <- args[[4L]]
-  src <- args[[5L]]
+  seconds <- args[[5L]]
+  src <- args[[6L]]
 
   if (kind == "examples") {
     rd <- tools::Rd_db(pkg, lib.loc = lib)
@@ -21,8 +23,12 @@ local({
   } else {
     pattern <- if (kind == "tinytest") "^test.*\\.[rR]$" else "^test-.*\\.[rR]$"
     tasks <- sort(list.files(src, pattern = pattern), method = "radix")
-    # no timings to go by, big files first keeps the tail short
-    tasks <- tasks[order(-file.size(file.path(src, tasks)))]
+  }
+  # longest first, so that nobody starts a slow one when the rest is done
+  if (file.exists(seconds)) {
+    known <- readRDS(seconds)[tasks]
+    known[is.na(known)] <- Inf
+    tasks <- tasks[order(-known)]
   }
   if (length(list.files(claims)) >= length(tasks)) {
     quit(status = 0L)
