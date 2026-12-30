@@ -8,12 +8,15 @@
 #   changed  the package's own crate was edited, its dependencies were not
 #   threads_one, threads_all  as warm, with that many Rayon threads per process
 # Writes runs.csv, stages.csv and the problems each tool found.
+#
+# In a container set BENCH_JOBS, detectCores() sees the cores of the host.
 
 args <- commandArgs(TRUE)
 pkg <- normalizePath(args[[1L]])
 dir.create(args[[2L]], recursive = TRUE, showWarnings = FALSE)
 out <- normalizePath(args[[2L]])
 repeats <- as.integer(args[[3L]])
+jobs <- as.integer(Sys.getenv("BENCH_JOBS", parallel::detectCores()))
 
 # same package with one more function in the crate
 edited <- file.path(out, "edited", basename(pkg))
@@ -62,7 +65,7 @@ peak_memory <- function(sampler, file) {
 
 calls <- list(
   rcmdcheck = "rcmdcheck::rcmdcheck('%s', args = c('--no-manual', '--ignore-vignettes'), build_args = c('--no-manual', '--no-build-vignettes'), error_on = 'never', check_dir = '%s')",
-  fast_check = "devforge::fast_check('%s', check_dir = '%s', cache_dir = '%s', vignettes = FALSE)"
+  fast_check = "devforge::fast_check('%s', check_dir = '%s', cache_dir = '%s', jobs = %d, vignettes = FALSE)"
 )
 
 run_once <- function(tool, scenario, i) {
@@ -81,13 +84,17 @@ run_once <- function(tool, scenario, i) {
   source <- if (scenario == "changed") edited else pkg
   env <- run_env
   if (startsWith(scenario, "threads")) {
-    n <- if (scenario == "threads_one") 1L else parallel::detectCores()
+    n <- if (scenario == "threads_one") 1L else jobs
     env <- c(env, RAYON_NUM_THREADS = as.character(n))
   }
   sccache("--zero-stats")
   memory_log <- file.path(out, paste0(id, ".mem"))
   sampler <- start_memory(memory_log)
-  call <- sprintf(calls[[tool]], source, check_dir, file.path(out, "cache"))
+  call <- if (tool == "rcmdcheck") {
+    sprintf(calls[[tool]], source, check_dir)
+  } else {
+    sprintf(calls[[tool]], source, check_dir, file.path(out, "cache"), jobs)
+  }
   seconds <- system.time(
     res <- processx::run(
       file.path(R.home("bin"), "Rscript"),
@@ -146,8 +153,8 @@ for (i in seq_len(repeats)) {
 }
 
 cat(sprintf(
-  "\ncores: %d, %s, %s\n\n",
-  parallel::detectCores(),
+  "\njobs: %d, %s, %s\n\n",
+  jobs,
   R.version$platform,
   basename(pkg)
 ))
