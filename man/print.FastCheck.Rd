@@ -17,3 +17,4 @@
 \description{
 Print a check result
 }
+\keyword{internal}

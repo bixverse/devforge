@@ -858,6 +858,8 @@ new_fast_check <- function(run, checks, timings) {
 #'
 #' @returns `x`, invisibly.
 #'
+#' @keywords internal
+#'
 #' @export
 print.FastCheck <- function(x, ...) {
   checkmate::assertClass(x, "FastCheck")

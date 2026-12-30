@@ -1,7 +1,8 @@
 # Worker for fast_pkgdown(), builds one part of the site.
 #
 # Usage: Rscript site.R <part> <spec.rds> <claims dir> <seconds> <destination>
-# The parts reference and markdown are shared between several workers. Those of
+# The part parse saves the pkgdown object to the destination. The parts
+# reference and markdown are shared between several workers. Those of
 # reference write to a destination of their own, because htmltools replaces the
 # files of a widget each time an example prints one.
 
@@ -11,9 +12,50 @@ local({
   spec <- readRDS(args[[2L]])
   claims <- args[[3L]]
   seconds <- args[[4L]]
-  pkg <- spec$pkg
-  pkg$dst_path <- fs::path_abs(args[[5L]])
+  destination <- args[[5L]]
   options(repos = spec$repos)
+
+  # The first part, the others get what it saved to the destination. pkgdown
+  # starts quarto for each vignette to read its title, one after the other.
+  if (part == "parse") {
+    quarto_inspect <- getFromNamespace("quarto_inspect", "quarto")
+    vignettes <- list.files(
+      file.path(spec$path, "vignettes"),
+      pattern = "\\.qmd$",
+      recursive = TRUE,
+      full.names = TRUE
+    )
+    # as in pkgdown, files with an underscore are not vignettes
+    vignettes <- vignettes[!grepl("(^|/)_", sub(spec$path, "", vignettes))]
+    known <- parallel::mclapply(
+      vignettes,
+      quarto_inspect,
+      mc.cores = if (.Platform$OS.type == "windows") 1L else spec$jobs
+    )
+    names(known) <- normalizePath(vignettes)
+    utils::assignInNamespace(
+      "quarto_inspect",
+      \(input = ".", ...) {
+        res <- known[[normalizePath(input)]]
+        if (is.list(res)) res else quarto_inspect(input, ...)
+      },
+      "quarto"
+    )
+    site <- pkgdown::as_pkgdown(
+      spec$path,
+      override = list(destination = spec$dest_dir)
+    )
+    if (site$bs_version < 5) {
+      stop("`fast_pkgdown()` needs a Bootstrap 5 template.", call. = FALSE)
+    }
+    pkgdown::clean_site(site)
+    pkgdown::init_site(site)
+    saveRDS(site, destination)
+    quit(status = 0L)
+  }
+
+  pkg <- spec$pkg
+  pkg$dst_path <- fs::path_abs(destination)
 
   this <- sub("^--file=", "", grep("^--file=", commandArgs(), value = TRUE))
   source(file.path(dirname(this), "claims.R"), local = TRUE)

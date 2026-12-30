@@ -87,23 +87,18 @@ fast_pkgdown <- function(
     stop(sprintf("`%s` has to be installed.", run$pkg), call. = FALSE)
   }
 
-  parsed <- run_stage(run, "parse", {
-    site <- pkgdown::as_pkgdown(pkg, override = list(destination = dest_dir))
-    if (site$bs_version < 5) {
-      stop("`fast_pkgdown()` needs a Bootstrap 5 template.", call. = FALSE)
-    }
-    pkgdown::clean_site(site)
-    pkgdown::init_site(site)
-    list(site = site)
-  })
   spec <- list(
-    pkg = parsed$site,
+    path = normalizePath(pkg, winslash = "/"),
+    dest_dir = dest_dir,
     examples = examples,
     run_dont_run = run_dont_run,
     seed = as.integer(seed),
+    jobs = run$jobs,
     link_timeout = as.integer(link_timeout),
     repos = getOption("repos")
   )
+  parsed <- run_stage(run, "parse", parse_site(run, spec))
+  spec$pkg <- parsed$site
   pages <- run_stage(run, "pages", build_pages(run, spec))
   extras <- run_stage(run, "extras", build_extras(run, spec))
   invisible(rbind(
@@ -113,6 +108,27 @@ fast_pkgdown <- function(
     extras$timings,
     pool_timings(extras$done)
   ))
+}
+
+#' Read the package and set up an empty site
+#'
+#' @param run List. The settings assembled by [fast_pkgdown()].
+#' @param spec List. What the workers need to know about the site.
+#'
+#' @returns A list with `site`, the pkgdown object.
+#'
+#' @keywords internal
+parse_site <- function(run, spec) {
+  checkmate::assertList(run)
+  checkmate::assertList(spec)
+  target <- file.path(run$check_dir, "site.rds")
+  spec_file <- file.path(run$check_dir, "parse.rds")
+  saveRDS(spec, spec_file)
+  stop_on_problems(
+    list(),
+    run_pool(run, list(site_job(run, "parse", "parse", spec_file, target)))
+  )
+  list(site = readRDS(target))
 }
 
 #' Build everything that does not need the other pages
@@ -206,31 +222,16 @@ run_site_jobs <- function(run, spec, single, shared, destinations) {
   checkmate::qassert(destinations, "S+")
   spec_file <- tempfile("spec_", run$check_dir, ".rds")
   saveRDS(spec, spec_file)
-  job <- \(id, part, destination) {
-    pool_job(
-      id = id,
-      kind = part,
-      command = file.path(R.home("bin"), "Rscript"),
-      args = c(
-        "--vanilla",
-        runner("site.R"),
-        part,
-        spec_file,
-        make_dir(file.path(run$check_dir, "claims", part)),
-        seconds_file(run, part),
-        destination
-      ),
-      wd = run$check_dir,
-      log = file.path(run$check_dir, paste0(id, ".log"))
-    )
-  }
   done <- run_pool(
     run,
     c(
-      purrr::map(single, \(part) job(part, part, spec$pkg$dst_path)),
+      purrr::map(single, \(part) {
+        site_job(run, part, part, spec_file, spec$pkg$dst_path)
+      }),
       if (!is.null(shared)) {
         purrr::imap(destinations, \(destination, i) {
-          job(sprintf("%s_%d", shared, i), shared, destination)
+          id <- sprintf("%s_%d", shared, i)
+          site_job(run, id, shared, spec_file, destination)
         })
       }
     )
@@ -243,6 +244,53 @@ run_site_jobs <- function(run, spec, single, shared, destinations) {
   if (length(tasks) > 0L) {
     save_seconds(seconds_file(run, shared), tasks)
   }
+  stop_on_problems(tasks, done)
+  done
+}
+
+#' Describe a process that builds a part of the site
+#'
+#' @param run List. The settings assembled by [fast_pkgdown()].
+#' @param id String. Unique name of the job.
+#' @param part String. The part to build, see `inst/runners/site.R`.
+#' @param spec_file String. File with what the worker needs to know.
+#' @param destination String. Where the worker writes to.
+#'
+#' @returns A [pool_job()].
+#'
+#' @keywords internal
+site_job <- function(run, id, part, spec_file, destination) {
+  checkmate::assertList(run)
+  checkmate::qassert(id, "S1")
+  checkmate::qassert(part, "S1")
+  checkmate::assertFileExists(spec_file)
+  checkmate::qassert(destination, "S1")
+  pool_job(
+    id = id,
+    kind = part,
+    command = file.path(R.home("bin"), "Rscript"),
+    args = c(
+      "--vanilla",
+      runner("site.R"),
+      part,
+      spec_file,
+      make_dir(file.path(run$check_dir, "claims", part)),
+      seconds_file(run, part),
+      destination
+    ),
+    wd = run$check_dir,
+    log = file.path(run$check_dir, paste0(id, ".log"))
+  )
+}
+
+#' Raise an error if a part of the site could not be built
+#'
+#' @inheritParams find_problems
+#'
+#' @returns `NULL`, invisibly.
+#'
+#' @keywords internal
+stop_on_problems <- function(tasks, done) {
   problems <- find_problems(tasks, done)
   if (length(problems) > 0L) {
     stop(
@@ -250,5 +298,5 @@ run_site_jobs <- function(run, spec, single, shared, destinations) {
       call. = FALSE
     )
   }
-  done
+  invisible(NULL)
 }
