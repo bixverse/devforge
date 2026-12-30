@@ -15,19 +15,20 @@ concurrency:
 
 jobs:
   fast-check:
-    name: fast_check (${{ matrix.os }})
+    name: fast_check (${{ matrix.os }}, ${{ matrix.repeat }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         os: [ ubuntu-latest, macos-latest ]
+        # each on its own runner, all scenarios of a repeat share one
+        repeat: [ 1, 2, 3 ]
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
       # what bixverse/actions sets for the real check
       CARGO_INCREMENTAL: 0
       CARGO_PROFILE_RELEASE_LTO: false
       CARGO_PROFILE_RELEASE_CODEGEN_UNITS: 16
-      REPEATS: 3
     steps:
       - uses: actions/checkout@v7
         with:
@@ -48,11 +49,11 @@ jobs:
           extra-packages: any::rcmdcheck, any::rextendr, local::../devforge
           needs: check
       - name: Benchmark
-        run: Rscript devforge/bench/fast_check.R target "$RUNNER_TEMP/bench" "$REPEATS"
+        run: Rscript devforge/bench/fast_check.R target "$RUNNER_TEMP/bench" 1
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: bench-${{ matrix.os }}
+          name: bench-${{ matrix.os }}-${{ matrix.repeat }}
           path: |
             ${{ runner.temp }}/bench/*.csv
             ${{ runner.temp }}/bench/*.log
