@@ -42,14 +42,28 @@ local({
   }
 
   run_testthat <- function(task) {
-    out <- as.data.frame(testthat::test_file(
+    out <- testthat::test_file(
       file.path(src, task),
       package = pkg,
       load_package = "installed",
       reporter = "check",
       stop_on_failure = FALSE
-    ))
-    out$test[out$failed > 0 | out$error]
+    )
+    broken <- c("expectation_failure", "expectation_error")
+    unlist(lapply(out, \(test) {
+      failed <- Filter(\(x) inherits(x, broken), test$results)
+      # code that fails outside of test_that() has no name
+      name <- if (length(test$test) != 1L || is.na(test$test)) {
+        "outside of test_that()"
+      } else {
+        test$test
+      }
+      vapply(
+        failed,
+        \(x) paste0(name, ": ", conditionMessage(x)),
+        character(1L)
+      )
+    }))
   }
 
   search_path <- search()

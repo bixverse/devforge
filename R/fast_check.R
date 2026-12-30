@@ -405,7 +405,7 @@ test_jobs <- function(run, stage) {
     if (kind != "script") {
       return(worker_jobs(run, kind, source = source))
     }
-    wd <- file.path(copy_into(source, run, driver), "tests")
+    wd <- copy_into(source, run, driver)
     list(pool_job(
       id = driver,
       kind = "tests",
