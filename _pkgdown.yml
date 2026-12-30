@@ -70,3 +70,8 @@ reference:
     desc: Publishing the package to a conda channel
     contents:
       - conda_recipe
+  # Checking
+  - title: Checking
+    desc: R CMD check without the waiting
+    contents:
+      - fast_check

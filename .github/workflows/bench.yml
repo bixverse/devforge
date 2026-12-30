@@ -1,0 +1,60 @@
+name: bench
+
+# Only for branches made for it, the runs are long.
+on:
+  push:
+    branches: [ 'bench/**' ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  fast-check:
+    name: fast_check (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ ubuntu-latest, macos-latest ]
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+      # what bixverse/actions sets for the real check
+      CARGO_INCREMENTAL: 0
+      CARGO_PROFILE_RELEASE_LTO: false
+      CARGO_PROFILE_RELEASE_CODEGEN_UNITS: 16
+      REPEATS: 1
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: devforge
+      - uses: actions/checkout@v7
+        with:
+          repository: bixverse/manifoldsR
+          path: target
+      - uses: r-lib/actions/setup-pandoc@v2
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: mozilla-actions/sccache-action@v0.0.11
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          working-directory: target
+          extra-packages: any::rcmdcheck, any::rextendr, local::../devforge
+          needs: check
+      - name: Benchmark
+        run: Rscript devforge/bench/fast_check.R target "$RUNNER_TEMP/bench" "$REPEATS"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bench-${{ matrix.os }}
+          path: |
+            ${{ runner.temp }}/bench/*.csv
+            ${{ runner.temp }}/bench/*.log
+            ${{ runner.temp }}/bench/*.problems
+            ${{ runner.temp }}/bench/fast_check*/*.log

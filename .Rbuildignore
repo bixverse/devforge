@@ -6,6 +6,7 @@
 ^\.github$
 ^\.vscode$
 ^_pkgdown\.yml$
+^bench$
 ^devforge\.Rproj$
 ^doc$
 ^docs$

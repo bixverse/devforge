@@ -20,7 +20,11 @@ Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 Imports: 
     checkmate,
+    parallel,
+    processx,
     purrr,
+    stats,
+    tools,
     utils
 Suggests:
     knitr,
