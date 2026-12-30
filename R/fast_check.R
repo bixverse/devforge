@@ -26,9 +26,9 @@
 #'   \item Examples do not get compared to `.Rout.save` files or timed.
 #'   \item Vignettes are built once, the consistency checks on `inst/doc` are
 #'   skipped.
-#'   \item Threads per process are limited to the cores divided by `jobs`,
-#'   unless `RAYON_NUM_THREADS`, `OMP_NUM_THREADS` or `OPENBLAS_NUM_THREADS`
-#'   say otherwise.
+#'   \item Threads per process are limited to the cores divided by `jobs`, but
+#'   at least two. `RAYON_NUM_THREADS`, `OMP_NUM_THREADS`,
+#'   `OPENBLAS_NUM_THREADS` and `VECLIB_MAXIMUM_THREADS` are left alone if set.
 #' }
 #'
 #' @param pkg String. Path to the package root. Defaults to `"."`.
@@ -532,8 +532,15 @@ vignette_jobs <- function(run, stage, desc) {
 run_pool <- function(run, jobs) {
   checkmate::assertList(run)
   checkmate::assertList(jobs, min.len = 1L)
-  threads <- as.character(max(1L, parallel::detectCores() %/% run$jobs))
-  limits <- c("RAYON_NUM_THREADS", "OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS")
+  # never one thread: races cannot show up and code that splits its work by
+  # thread count would take a path that users do not
+  threads <- as.character(max(2L, parallel::detectCores() %/% run$jobs))
+  limits <- c(
+    "RAYON_NUM_THREADS",
+    "OMP_NUM_THREADS",
+    "OPENBLAS_NUM_THREADS",
+    "VECLIB_MAXIMUM_THREADS"
+  )
   limits <- limits[!nzchar(Sys.getenv(limits))]
   env <- c(
     "current",

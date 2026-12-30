@@ -6,7 +6,7 @@
 #   cold     nothing cached, for rcmdcheck and fast_check
 #   warm     same sources again
 #   changed  the package's own crate was edited, its dependencies were not
-#   threads  as warm, but every process may use all cores
+#   threads_one, threads_all  as warm, with that many Rayon threads per process
 # Writes runs.csv, stages.csv and the problems each tool found.
 
 args <- commandArgs(TRUE)
@@ -80,8 +80,9 @@ run_once <- function(tool, scenario, i) {
   }
   source <- if (scenario == "changed") edited else pkg
   env <- run_env
-  if (scenario == "threads") {
-    env <- c(env, RAYON_NUM_THREADS = as.character(parallel::detectCores()))
+  if (startsWith(scenario, "threads")) {
+    n <- if (scenario == "threads_one") 1L else parallel::detectCores()
+    env <- c(env, RAYON_NUM_THREADS = as.character(n))
   }
   sccache("--zero-stats")
   memory_log <- file.path(out, paste0(id, ".mem"))
@@ -138,7 +139,8 @@ for (i in seq_len(repeats)) {
     run_once("fast_check", "cold", i),
     run_once("fast_check", "warm", i),
     run_once("fast_check", "changed", i),
-    run_once("fast_check", "threads", i)
+    run_once("fast_check", "threads_one", i),
+    run_once("fast_check", "threads_all", i)
   )
   write.csv(runs, file.path(out, "runs.csv"), row.names = FALSE)
 }
