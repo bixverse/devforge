@@ -1,9 +1,9 @@
-name: bench
+name: bench-fast-check
 
 # Only for branches made for it, the runs are long.
 on:
   push:
-    branches: [ 'bench/**' ]
+    branches: [ 'bench/fast-check' ]
   workflow_dispatch:
 
 permissions:

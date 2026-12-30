@@ -1,7 +1,4 @@
-# Worker for fast_check(). Several of these run side by side and claim tasks
-# (test files or Rd topics) until none are left. A claim is a directory:
-# creating one is atomic, so exactly one worker wins it. The result goes inside,
-# which means a claim without a result is a task that took its worker down.
+# Worker for fast_check(), runs test files or the examples of Rd topics.
 #
 # Usage: Rscript worker.R <kind> <package> <library> <claims dir> <seconds> <source>
 # <seconds> is the file with how long each task took last time, may not exist.
@@ -16,6 +13,8 @@ local({
   claims <- args[[4L]]
   seconds <- args[[5L]]
   src <- args[[6L]]
+  this <- sub("^--file=", "", grep("^--file=", commandArgs(), value = TRUE))
+  source(file.path(dirname(this), "claims.R"), local = TRUE)
 
   if (kind == "examples") {
     rd <- tools::Rd_db(pkg, lib.loc = lib)
@@ -24,13 +23,8 @@ local({
     pattern <- if (kind == "tinytest") "^test.*\\.[rR]$" else "^test-.*\\.[rR]$"
     tasks <- sort(list.files(src, pattern = pattern), method = "radix")
   }
-  # longest first, so that nobody starts a slow one when the rest is done
-  if (file.exists(seconds)) {
-    known <- readRDS(seconds)[tasks]
-    known[is.na(known)] <- Inf
-    tasks <- tasks[order(-known)]
-  }
-  if (length(list.files(claims)) >= length(tasks)) {
+  tasks <- order_tasks(tasks, seconds)
+  if (all_claimed(tasks, claims)) {
     quit(status = 0L)
   }
 
@@ -94,29 +88,5 @@ local({
     examples = run_example
   )
   options(warn = 1)
-  wd <- getwd()
-
-  for (i in seq_along(tasks)) {
-    claim <- file.path(claims, sprintf("%05d", i))
-    if (!dir.create(claim, showWarnings = FALSE)) {
-      next
-    }
-    writeLines(tasks[[i]], file.path(claim, "task"))
-    cat(sprintf("\n### %s\n", tasks[[i]]))
-    start <- proc.time()[["elapsed"]]
-    problems <- tryCatch(run(tasks[[i]]), error = \(e) {
-      paste("Error:", conditionMessage(e))
-    })
-    setwd(wd)
-    if (length(problems) > 0L) {
-      writeLines(problems)
-    }
-    saveRDS(
-      list(
-        problems = problems,
-        seconds = proc.time()[["elapsed"]] - start
-      ),
-      file.path(claim, "result.rds")
-    )
-  }
+  claim_tasks(tasks, claims, run)
 })

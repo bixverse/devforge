@@ -3,6 +3,7 @@
 S3method(print,FastCheck)
 export(conda_recipe)
 export(fast_check)
+export(fast_pkgdown)
 export(forge_params)
 export(load_specs)
 export(p_choice)

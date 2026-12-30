@@ -711,13 +711,7 @@ collect_jobs <- function(run, done) {
       if (length(tasks) > 0L) {
         save_seconds(seconds_file(run, kind), tasks)
       }
-      failed <- purrr::keep(tasks, \(task) length(task$problems) > 0L)
-      problems <- as.character(purrr::list_c(c(
-        purrr::map(failed, \(task) {
-          c(paste0(task$task, ":"), indent(task$problems))
-        }),
-        purrr::map(unname(done[kinds == kind]), job_problems)
-      )))
+      problems <- find_problems(tasks, done[kinds == kind])
       check_row(
         paste("checking", kind),
         if (length(problems) > 0L) "ERROR" else "OK",
@@ -751,6 +745,26 @@ read_claims <- function(claims) {
   })
 }
 
+#' Collect what went wrong
+#'
+#' @param tasks List. What [read_claims()] returned.
+#' @param done List. Finished jobs from [run_pool()].
+#'
+#' @returns Character vector, empty if all is well.
+#'
+#' @keywords internal
+find_problems <- function(tasks, done) {
+  checkmate::assertList(tasks)
+  checkmate::assertList(done)
+  failed <- purrr::keep(tasks, \(task) length(task$problems) > 0L)
+  as.character(purrr::list_c(c(
+    purrr::map(failed, \(task) {
+      c(paste0(task$task, ":"), indent(task$problems))
+    }),
+    purrr::map(unname(done), job_problems)
+  )))
+}
+
 #' Remember how long the tasks took for the next run
 #'
 #' @param path String. The file to write.
@@ -773,14 +787,14 @@ save_seconds <- function(path, tasks) {
 #' File with how long the tasks of a kind took last time
 #'
 #' @param run List. The settings assembled by [fast_check()].
-#' @param kind String. One of `c("tinytest", "testthat", "examples")`.
+#' @param kind String. What the tasks are, for example `"tinytest"`.
 #'
 #' @returns String.
 #'
 #' @keywords internal
 seconds_file <- function(run, kind) {
   checkmate::assertList(run)
-  checkmate::assertChoice(kind, c("tinytest", "testthat", "examples"))
+  checkmate::qassert(kind, "S1")
   dir <- make_dir(file.path(run$cache_dir, "seconds"))
   file.path(dir, sprintf("%s_%s.rds", run$pkg, kind))
 }
