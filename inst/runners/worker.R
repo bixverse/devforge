@@ -66,7 +66,6 @@ local({
     }))
   }
 
-  search_path <- search()
   run_example <- function(task) {
     file <- tempfile(fileext = ".R")
     tools::Rd2ex(
@@ -86,9 +85,6 @@ local({
     on.exit({
       options(old)
       grDevices::graphics.off()
-      for (extra in setdiff(search(), search_path)) {
-        detach(extra, character.only = TRUE)
-      }
       rm(list = ls(globalenv(), all.names = TRUE), envir = globalenv())
     })
     source(file, echo = TRUE, max.deparse.length = Inf, encoding = "UTF-8")
@@ -102,5 +98,15 @@ local({
     examples = run_example
   )
   options(warn = 1)
-  claim_tasks(tasks, claims, run)
+  search_path <- search()
+  claim_tasks(tasks, claims, \(task) {
+    # which tasks share a worker is chance, a package that one of them attached
+    # must not make the next one pass
+    on.exit(
+      for (extra in setdiff(search(), search_path)) {
+        detach(extra, character.only = TRUE)
+      }
+    )
+    run(task)
+  })
 })
