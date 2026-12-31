@@ -310,6 +310,16 @@ compile_env <- function(run) {
   if (!any(configured)) {
     env <- c(env, SCCACHE_DIR = file.path(run$cache_dir, "sccache"))
   }
+  # Started by the compilation, the server would be cleaned up along with it and
+  # lose what it is still writing. Fails if there is one already, which is fine.
+  processx::run(
+    sccache,
+    "--start-server",
+    env = c("current", env),
+    stdout = NULL,
+    stderr = NULL,
+    error_on_status = FALSE
+  )
   env
 }
 
